@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#163d32" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Mangiferin Lab" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/app-icon-192.png" />
+  <title>Mangiferin NADES Virtual Lab</title>
+  <style>
+    :root {
+      --bg: #f4f8f6;
+      --panel: #ffffff;
+      --panel-2: #f7fbf9;
+      --ink: #1f2d2a;
+      --muted: #5f726d;
+      --line: #d7e5df;
+      --green: #1f7a5a;
+      --green-2: #e8f5f0;
+      --amber: #b86a00;
+      --amber-2: #fff6e6;
+      --red: #b53d3d;
+      --blue: #2b6cb0;
+      --shadow: 0 6px 18px rgba(31,45,42,0.06);
+      --radius: 14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--sans); color: var(--ink); background: var(--bg); line-height: 1.4; }
+    .app { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+    .sidebar {
+      background: #163d32; color: #eaf5f1; padding: 24px 18px; position: sticky; top: 0; align-self: start; min-height: 100vh;
+    }
+    .brand { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 22px; }
+    .brand-icon {
+      width: 42px; height: 42px; background: #2a8a67; border-radius: 10px; display: grid; place-items: center; font-size: 22px; flex: 0 0 auto;
+    }
+    .brand h1 { font-size: 18px; margin: 0; line-height: 1.2; font-weight: 700; }
+    .brand p { margin: 4px 0 0; font-size: 12px; color: #b9d6cc; }
+    .nav { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+    .nav button {
+      background: transparent; color: #d7ece5; border: none; text-align: left; padding: 11px 12px; border-radius: 10px; cursor: pointer;
+      font-size: 14px; display: flex; gap: 10px; align-items: center;
+    }
+    .nav button:hover { background: rgba(255,255,255,0.08); }
+    .nav button.active { background: #eaf5f1; color: #163d32; font-weight: 600; }
+    .nav .step-num {
+      width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,0.14); display: grid; place-items: center; font-size: 11px; flex: 0 0 auto;
+    }
+    .nav button.active .step-num { background: #1f7a5a; color: #fff; }
+    .side-note {
+      margin-top: 28px; padding: 14px; background: rgba(255,255,255,0.07); border-radius: 10px; font-size: 12px; color: #cfe3dc; line-height: 1.55;
+    }
+    .side-note strong { color: #fff; }
+    .main { padding: 28px; max-width: 1400px; }
+    .topbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 22px; }
+    .topbar h2 { margin: 0; font-size: 28px; color: #173a31; }
+    .topbar p { margin: 6px 0 0; color: var(--muted); max-width: 900px; }
+    .badge {
+      background: #fff3cd; color: #7a5a00; padding: 8px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid #f0dea0; white-space: nowrap;
+    }
+    .section { display: none; }
+    .section.active { display: block; }
+    .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 18px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px;
+    }
+    .card h3 { margin: 0 0 6px; font-size: 17px; color: #183f35; }
+    .card .sub { margin: 0 0 16px; color: var(--muted); font-size: 13px; }
+    .span-4 { grid-column: span 4; }
+    .span-5 { grid-column: span 5; }
+    .span-6 { grid-column: span 6; }
+    .span-7 { grid-column: span 7; }
+    .span-8 { grid-column: span 8; }
+    .span-12 { grid-column: span 12; }
+    @media (max-width: 1100px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { position: relative; min-height: auto; }
+      .span-4,.span-5,.span-6,.span-7,.span-8 { grid-column: span 12; }
+    }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #2e4440; }
+    input, select {
+      width: 100%; padding: 10px 12px; border: 1px solid #cfdeda; border-radius: 10px; font-size: 14px; font-family: var(--sans); background: #fff; color: var(--ink);
+    }
+    input:focus, select:focus { outline: 2px solid #bfe3d5; border-color: #6fb79a; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    .field { margin-bottom: 12px; }
+    .btn {
+      background: var(--green); color: #fff; border: none; padding: 10px 16px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .btn:hover { background: #18644a; }
+    .btn.secondary { background: #edf5f2; color: #1f5f49; border: 1px solid #cfe0d9; }
+    .btn.secondary:hover { background: #e2efea; }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .result-box {
+      background: #f3f9f7; border: 1px solid #d3e7df; border-radius: 10px; padding: 14px; margin-top: 14px;
+    }
+    .result-box table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .result-box td { padding: 6px 4px; border-bottom: 1px solid #e1ece8; }
+    .result-box td:last-child { text-align: right; font-family: var(--mono); font-weight: 600; color: #184c3b; }
+    .result-box tr:last-child td { border-bottom: none; }
+    .note {
+      font-size: 12px; color: #6a5a2a; background: #fff9e8; border: 1px solid #f0e2b8; padding: 10px 12px; border-radius: 8px; margin-top: 12px; line-height: 1.55;
+    }
+    .note.green { color: #1f5a45; background: #f0f9f6; border-color: #cfe5db; }
+    .note.red { color: #7a2e2e; background: #fff5f5; border-color: #f0d6d6; }
+    table.data { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.data th, table.data td { padding: 9px 8px; border-bottom: 1px solid #e3ece9; text-align: left; }
+    table.data th { font-size: 12px; color: #4f6661; text-transform: uppercase; letter-spacing: 0.02em; background: #f7fbf9; }
+    table.data tr:hover td { background: #fbfefd; }
+    .pill { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .pill.w20 { background: #e7f2ff; color: #285d9a; }
+    .pill.w30 { background: #e8f5ef; color: #1f6a50; }
+    .pill.w40 { background: #fff1df; color: #a65a00; }
+    .pill.center { background: #efeafd; color: #5b4aa3; }
+
+    /* DES visual */
+    .beaker-wrap { display: flex; gap: 24px; align-items: flex-end; justify-content: center; padding: 20px 10px; min-height: 260px; }
+    .beaker { width: 160px; height: 200px; border: 3px solid #8fa7a0; border-top: none; border-radius: 0 0 18px 18px; position: relative; background: linear-gradient(to top, #f8fbfa, #ffffff); overflow: hidden; }
+    .beaker::before { content:''; position:absolute; top:-10px; left:-10px; width:20px; height:20px; border-top:3px solid #8fa7a0; border-left:3px solid #8fa7a0; border-radius: 10px 0 0 0;}
+    .beaker::after { content:''; position:absolute; top:-10px; right:-10px; width:20px; height:20px; border-top:3px solid #8fa7a0; border-right:3px solid #8fa7a0; border-radius: 0 10px 0 0;}
+    .liquid { position: absolute; bottom: 0; left: 0; right: 0; height: 0%; background: linear-gradient(to top, #d7b36a, #ecd89a); transition: height 0.8s ease, background 0.5s; border-radius: 0 0 14px 14px; }
+    .liquid.ready { background: linear-gradient(to top, #d2a85a, #e7cd86); }
+    .liquid-label { position: absolute; bottom: 10px; left: 0; right: 0; text-align: center; font-size: 12px; font-weight: 700; color: #5a4510; opacity: 0; transition: opacity 0.5s; }
+    .liquid-label.show { opacity: 1; }
+    .beaker-caption { text-align: center; font-size: 12px; color: var(--muted); margin-top: 8px; font-weight: 600; }
+    .stir-bar { position:absolute; bottom: 10px; left: 50%; transform: translateX(-50%); width: 50px; height: 8px; background: #7a8a86; border-radius: 4px; opacity: 0; }
+    .stir-bar.spin { opacity: 1; animation: spin 0.5s linear infinite; }
+    @keyframes spin { 0% { transform: translateX(-50%) scaleX(1);} 50% { transform: translateX(-50%) scaleX(0.1);} 100% { transform: translateX(-50%) scaleX(1);} }
+    .status-line { font-size: 13px; color: var(--muted); margin-top: 10px; min-height: 20px; }
+    .status-line strong { color: var(--green); }
+
+    /* Extraction */
+    .flask-area { display: flex; align-items: flex-end; justify-content: center; gap: 30px; min-height: 280px; padding: 20px; background: #fbfdfc; border: 1px solid #e6eeeb; border-radius: 12px; }
+    .flask { position: relative; width: 150px; height: 190px; }
+    .flask-neck { width: 50px; height: 50px; border: 3px solid #8fa7a0; border-bottom: none; margin: 0 auto; background: #fff; border-radius: 6px 6px 0 0; position: relative; z-index: 2; }
+    .flask-body { width: 150px; height: 140px; border: 3px solid #8fa7a0; border-radius: 18px 18px 30px 30px; margin-top: -3px; background: #fff; position: relative; overflow: hidden; }
+    .flask-liquid { position: absolute; bottom: 0; left: 0; right: 0; height: 55%; background: linear-gradient(to top, #c9a458, #e4cb87); transition: all 0.5s; }
+    .flask-liquid.extracting { filter: saturate(1.1) brightness(0.95); }
+    .leaf-bits { position: absolute; bottom: 10px; left: 10px; right: 10px; height: 40px; }
+    .leaf { position: absolute; width: 14px; height: 8px; background: #6a8f3a; border-radius: 8px 2px 8px 2px; opacity: 0.8; }
+    .leaf.floating { animation: floaty 2.5s ease-in-out infinite; }
+    @keyframes floaty { 0%,100%{ transform: translateY(0) rotate(0deg);} 50%{ transform: translateY(-12px) rotate(8deg);} }
+    .hotplate { width: 200px; height: 26px; background: #7a8482; border-radius: 6px; margin: 0 auto; position: relative; }
+    .hotplate::after { content:'MAGNETIC STIRRER'; position:absolute; top:5px; left:0; right:0; text-align:center; font-size:8px; color:#d5dddb; letter-spacing:1px; font-weight:700;}
+    .hotplate.heating { background: #a45a4a; box-shadow: 0 0 18px rgba(220,100,70,0.35); }
+    .temp-readout { text-align: center; font-family: var(--mono); font-size: 13px; margin-top: 8px; color: #555; }
+    .temp-readout span { color: #c44; font-weight: 700; }
+    .params-panel { padding: 10px 0; }
+    .param { display:flex; justify-content:space-between; padding: 10px 0; border-bottom: 1px solid #edf2f0; font-size: 14px; }
+    .param .k { color: var(--muted); }
+    .param .v { font-weight: 700; font-family: var(--mono); color: #1f4a3f; }
+    .progress-bar { height: 10px; background: #e6eeeb; border-radius: 999px; overflow: hidden; margin-top: 10px; }
+    .progress-bar .fill { height: 100%; width: 0%; background: linear-gradient(90deg, #2a9a73, #5dc09a); transition: width 0.3s; }
+
+    /* TLC */
+    .tlc-layout { display: grid; grid-template-columns: 340px 1fr; gap: 20px; }
+    @media (max-width: 1000px) { .tlc-layout { grid-template-columns: 1fr; } }
+    .tlc-plate-wrap { background: #fbfdfc; border: 1px solid #e6eeeb; border-radius: 12px; padding: 18px; }
+    .tlc-plate {
+      width: 100%; max-width: 520px; height: 420px; margin: 0 auto; background: #f8f8f4; border: 2px solid #bfc8c2; border-radius: 4px; position: relative; overflow: hidden;
+    }
+    .tlc-origin { position: absolute; left: 30px; right: 30px; bottom: 55px; height: 1px; border-bottom: 1px dashed #999; }
+    .tlc-origin-label { position: absolute; left: 4px; bottom: 48px; font-size: 10px; color: #777; }
+    .tlc-front { position: absolute; left: 30px; right: 30px; top: 55px; height: 1px; border-bottom: 1px dashed #7ab3d6; }
+    .tlc-front-label { position: absolute; left: 4px; top: 48px; font-size: 10px; color: #5a9ec5; }
+    .tlc-solvent { position: absolute; left:0; right:0; bottom:0; height: 35px; background: rgba(180, 215, 230, 0.35); border-top: 1px solid #b8d6e6; }
+    .tlc-solvent-front { position: absolute; left:0; right:0; bottom:35px; height: 0px; background: rgba(180, 215, 230, 0.12); transition: height 2.5s linear; }
+    .lane { position: absolute; bottom: 55px; width: 60px; transform: translateX(-50%); text-align: center; }
+    .lane-label { position: absolute; bottom: -28px; left: 0; right: 0; text-align: center; font-size: 12px; font-weight: 700; color: #444; }
+    .spot {
+      width: 26px; height: 10px; background: #8a7a55; border-radius: 50%; margin: 0 auto; position: absolute; left: 50%; transform: translateX(-50%); bottom: 0;
+      opacity: 0; transition: bottom 2.5s linear, opacity 0.3s, width 0.3s, height 0.3s;
+    }
+    .spot.visible { opacity: 0.85; }
+    .spot.mangiferin { background: #9a8a52; box-shadow: 0 0 0 2px rgba(140,120,60,0.15); }
+    .spot.diffuse { width: 34px; height: 16px; opacity: 0.55; filter: blur(1px); }
+    .spot.strong { width: 30px; height: 12px; opacity: 0.9; }
+    .tlc-legend { margin-top: 14px; font-size: 12px; color: var(--muted); display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+    .swatch { display: inline-block; width: 14px; height: 8px; border-radius: 4px; vertical-align: middle; margin-right: 4px; background: #9a8a52; }
+    .checkbox-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 14px; }
+    .checkbox-row input[type=checkbox] { width: auto; }
+    .log { background: #1f2f2b; color: #cfe5dd; font-family: var(--mono); font-size: 12px; padding: 14px; border-radius: 10px; min-height: 120px; max-height: 260px; overflow: auto; white-space: pre-wrap; line-height: 1.6; }
+    .kpi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+    .kpi .box { background: #f6faf8; border: 1px solid #e2ece8; border-radius: 10px; padding: 12px; }
+    .kpi .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi .value { font-size: 20px; font-weight: 700; color: #1a4a3c; margin-top: 4px; font-family: var(--mono); }
+    .small { font-size: 12px; color: var(--muted); }
+
+    /* Floating, selectable lab companion */
+    .lab-guide-dock{position:fixed;z-index:500;right:20px;bottom:18px;display:flex;flex-direction:column;align-items:flex-end;gap:10px;font-family:var(--sans)}
+    .lab-guide-launcher{display:flex;align-items:center;gap:10px;min-width:190px;padding:7px 13px 7px 7px;border:1px solid #5c927d;border-radius:999px;background:linear-gradient(135deg,#174b3b,#24684f);color:#fff;box-shadow:0 12px 28px #173f3250;transition:transform .18s,box-shadow .18s}
+    .lab-guide-launcher:hover{transform:translateY(-3px);box-shadow:0 17px 34px #173f3265}
+    .lab-guide-launcher:focus-visible,.lab-guide-panel button:focus-visible{outline:3px solid #eac266;outline-offset:3px}
+    .lab-guide-launcher .guide-launcher-face{position:relative;flex:0 0 45px;width:45px;height:48px;display:grid;place-items:end center;overflow:hidden;border:1px solid #ffffff75;border-radius:50%;background:radial-gradient(circle at 50% 25%,#fff,#d9ecdc 78%);box-shadow:0 2px 9px #061c1430}
+    .guide-launcher-face img{width:100%;height:100%;object-fit:contain;object-position:center bottom}
+    .guide-launcher-copy{display:grid;gap:1px;text-align:left;line-height:1.2}
+    .guide-launcher-copy small{color:#c7e4bd;font-size:8px;font-weight:900;letter-spacing:.13em}
+    .guide-launcher-copy strong{font-size:12px}
+    .guide-launcher-spark{margin-left:auto;color:#d6f28f;font-size:20px;animation:guideSpark 2s ease-in-out infinite}
+    .lab-guide-panel{width:min(365px,calc(100vw - 24px));padding:14px;border:1px solid #b9d5c4;border-radius:20px;background:linear-gradient(155deg,#fff,#f4faf5);box-shadow:0 19px 48px #0d30294a;animation:guidePanelIn .24s cubic-bezier(.2,.75,.25,1) both}
+    .lab-guide-panel[hidden]{display:none}
+    .lab-guide-head{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:10px;padding-bottom:11px;border-bottom:1px solid #e1ebe4}
+    .lab-guide-head img{width:62px;height:70px;object-fit:contain;object-position:center bottom;border-radius:15px;background:linear-gradient(135deg,#eaf5ec,#cfe5d5);filter:drop-shadow(0 4px 6px #173c2822)}
+    .lab-guide-head small{display:block;color:#63836f;font-size:8px;font-weight:950;letter-spacing:.14em}
+    .lab-guide-head strong{display:block;margin-top:3px;color:#183f32;font-size:16px}
+    .lab-guide-close{width:30px;height:30px;border:1px solid #d8e7dd;border-radius:50%;background:#fff;color:#315d48;font-size:20px;line-height:1}
+    .lab-guide-tip{position:relative;margin:12px 0;padding:13px 14px;border:1px solid #d5e8d9;border-radius:14px;background:linear-gradient(135deg,#eff8ef,#e4f1e7);color:#315344;font-size:12px;line-height:1.55}
+    .lab-guide-tip:before{content:"NEXT STEP";display:block;margin-bottom:5px;color:#4f8061;font-size:8px;font-weight:950;letter-spacing:.14em}
+    .lab-guide-tip.is-caution{border-color:#eadab4;background:linear-gradient(135deg,#fff9eb,#f7edd5);color:#70562a}
+    .lab-guide-tip.is-caution:before{content:"SAFETY & EVIDENCE";color:#98733a}
+    .lab-guide-switch{display:flex;gap:7px;margin:10px 0}
+    .lab-guide-switch button,.lab-guide-actions button{border:1px solid #d5e4dc;border-radius:10px;background:#fff;color:#315d48;padding:8px 10px;font-size:11px;font-weight:800;transition:background .15s,border-color .15s,transform .15s}
+    .lab-guide-switch button:hover,.lab-guide-actions button:hover{transform:translateY(-1px);background:#f3faf4}
+    .lab-guide-switch button[aria-pressed="true"]{border-color:#7caf8a;background:#e9f5e9;color:#234d37;box-shadow:inset 0 0 0 1px #c3dfc7}
+    .lab-guide-switch button[data-guide="palak"][aria-pressed="true"]{border-color:#caa45c;background:#fff6e5;color:#745620}
+    .lab-guide-actions{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+    .lab-guide-actions .lab-hear{background:#174b3b;color:#fff;border-color:#174b3b}
+    .lab-guide-actions .lab-hear:hover{background:#236449}
+    .lab-guide-foot{margin:9px 1px 0;color:#788b80;font-size:9px;line-height:1.4}
+    .lab-guide-dock.is-open .lab-guide-launcher .guide-launcher-spark{animation:none;color:#fff}
+    @keyframes guidePanelIn{from{opacity:0;transform:translateY(9px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @keyframes guideSpark{50%{transform:rotate(16deg) scale(1.16);text-shadow:0 0 12px #d8f7a7}}
+
+    /* Process-only visual layers: all effects remain clearly labelled as simulated. */
+    .beaker-wrap{position:relative;overflow:hidden;border-radius:15px}
+    .beaker-wrap:after{content:"";position:absolute;inset:7% 24%;z-index:0;border-radius:50%;background:radial-gradient(ellipse,#ffbb6320 0%,#f1813d12 42%,transparent 72%);opacity:0;pointer-events:none;transition:opacity .35s}
+    .beaker-wrap.is-heating:after{opacity:1;animation:heatHalo 1.8s ease-in-out infinite alternate}
+    .beaker-wrap.is-heating .beaker{box-shadow:0 0 0 4px #ff9c4c15,0 0 26px #ef915052}
+    .beaker-wrap .liquid{z-index:1}
+    .beaker-wrap .liquid:after{content:"";position:absolute;inset:4px 8px 10px;border-radius:50%;background:radial-gradient(circle at 25% 75%,#fff9 0 2px,transparent 3px),radial-gradient(circle at 67% 68%,#fff8 0 2px,transparent 3px),radial-gradient(circle at 46% 83%,#fff8 0 1.5px,transparent 2.5px),radial-gradient(circle at 82% 86%,#fff7 0 1.5px,transparent 2.5px);opacity:0}
+    .beaker-wrap.is-heating .liquid:after{opacity:.85;animation:beakerBubbles 1.2s ease-in-out infinite alternate}
+    .beaker-wrap.is-mixing .liquid{background-image:linear-gradient(120deg,#d2aa62,#f3dd97 35%,#d0a24e 68%,#ead49a);background-size:230% 100%;animation:liquidDrift 1.7s linear infinite}
+    .beaker-wrap.is-complete:after{background:radial-gradient(ellipse,#d7f49b28 0%,transparent 70%);opacity:1;animation:none}
+    .beaker-wrap>.param,.beaker-wrap .beaker,.beaker-wrap>div{position:relative;z-index:1}
+    .flask-area{position:relative;overflow:hidden;transition:background .35s,border-color .35s}
+    .flask-area:before{content:"";position:absolute;inset:0;z-index:0;background:radial-gradient(ellipse at 26% 67%,#f5a25322,transparent 38%),radial-gradient(ellipse at 28% 70%,#f4d87616,transparent 48%);opacity:0;pointer-events:none;transition:opacity .35s}
+    .flask-area.is-heating{background:linear-gradient(150deg,#fffaf0,#fffdf8 56%,#f9fcf9);border-color:#ead9b8}
+    .flask-area.is-heating:before{opacity:1;animation:heatHalo 2s ease-in-out infinite alternate}
+    .flask-area>div:not(.process-phase-banner){position:relative;z-index:1}
+    .flask-area.is-heating .hotplate{background:#a45a4a;box-shadow:0 0 16px #dc644666,0 0 40px #f3ac6638;animation:hotplatePulse 1.5s ease-in-out infinite alternate}
+    .flask-area.is-heating .flask-body{box-shadow:0 0 0 3px #efb96b18,0 0 22px #efb96b44}
+    .flask-area.is-heating .flask-liquid:after{content:"";position:absolute;inset:5px;border-radius:50%;background:radial-gradient(circle at 24% 64%,#fff9 0 2px,transparent 3px),radial-gradient(circle at 65% 73%,#fff8 0 1.7px,transparent 2.8px),radial-gradient(circle at 45% 50%,#fff8 0 1.5px,transparent 2.7px),radial-gradient(circle at 80% 56%,#fff7 0 2px,transparent 3px);animation:extractBubbles 1.25s ease-in-out infinite alternate}
+    .flask-area.is-mixing .flask-liquid{background-size:220% 100%;background-image:linear-gradient(110deg,#c8a052,#f0dc9e 32%,#c5a04d 58%,#ead28b);animation:liquidDrift 1.4s linear infinite}
+    .flask-area.is-mixing .leaf{animation:leafTumble 1.7s ease-in-out infinite!important}
+    .flask-area.is-mixing .leaf:nth-child(2){animation-delay:-.35s!important}.flask-area.is-mixing .leaf:nth-child(3){animation-delay:-.7s!important}.flask-area.is-mixing .leaf:nth-child(4){animation-delay:-1.05s!important}.flask-area.is-mixing .leaf:nth-child(5){animation-delay:-.48s!important}
+    .process-phase-banner{position:absolute!important;z-index:5!important;top:10px;left:50%;transform:translateX(-50%);max-width:calc(100% - 24px);padding:7px 11px;border:1px solid #d9e8df;border-radius:999px;background:#ffffffdf;box-shadow:0 4px 12px #203c2c13;color:#3a614c;text-align:center;font-size:10px;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;backdrop-filter:blur(8px)}
+    .flask-area.is-heating .process-phase-banner{border-color:#f0d6ac;color:#885126}.flask-area.is-complete .process-phase-banner{border-color:#cde3ad;background:#f5fbe9;color:#48682d}
+    .tlc-plate{isolation:isolate}
+    .tlc-plate.is-developing:after{content:"";position:absolute;z-index:4;top:0;bottom:0;left:-35%;width:25%;background:linear-gradient(90deg,transparent,#c8e8f26e,transparent);transform:skewX(-12deg);pointer-events:none;animation:plateSweep 1.9s ease-in-out infinite}
+    .tlc-plate.is-developing .tlc-solvent-front{background:linear-gradient(0deg,#b5d7e73b,transparent 82%);box-shadow:0 -4px 16px #9bcde247}
+    .tlc-plate.is-developed{box-shadow:0 0 0 3px #76b78a26,0 0 20px #9bc98d25}
+    @keyframes heatHalo{to{transform:scale(1.03);filter:saturate(1.2);opacity:.72}}
+    @keyframes beakerBubbles{to{transform:translateY(-5px);filter:brightness(1.1)}}
+    @keyframes extractBubbles{to{transform:translateY(-6px);filter:brightness(1.08)}}
+    @keyframes liquidDrift{to{background-position:230% 0}}
+    @keyframes hotplatePulse{to{box-shadow:0 0 24px #dc644688,0 0 52px #f3ac6655}}
+    @keyframes leafTumble{0%,100%{transform:translateY(3px) rotate(-8deg) scale(.92)}50%{transform:translateY(-18px) rotate(20deg) scale(1.07)}}
+    @keyframes plateSweep{0%,15%{left:-35%;opacity:0}38%{opacity:.9}100%{left:120%;opacity:0}}
+    @media(max-width:600px){.lab-guide-dock{right:10px;bottom:10px}.lab-guide-panel{width:min(340px,calc(100vw - 20px));padding:12px}.lab-guide-launcher{min-width:0;padding-right:11px}.guide-launcher-copy small{font-size:7px}.process-phase-banner{font-size:9px;top:7px;padding:6px 8px}}
+    @media(prefers-reduced-motion:reduce){.lab-guide-launcher,.lab-guide-panel,.guide-launcher-spark,.beaker-wrap.is-heating:after,.beaker-wrap.is-heating .liquid:after,.beaker-wrap.is-mixing .liquid,.flask-area.is-heating:before,.flask-area.is-heating .hotplate,.flask-area.is-heating .flask-liquid:after,.flask-area.is-mixing .flask-liquid,.flask-area.is-mixing .leaf,.tlc-plate.is-developing:after{animation:none!important;transition:none!important}}
+  
+    /* iOS Safari / touch refinements */
+    html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+    button,a,input,select{-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+    .nav button,.btn,.lab-guide-switch button,.lab-guide-actions button,.lab-guide-close{min-height:44px;}
+    .tlc-plate-wrap,.run-wrap,[style*="overflow:auto"]{-webkit-overflow-scrolling:touch;}
+    .topbar-tools{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;}
+    .pwa-install-btn{min-height:44px;font-size:12px;}
+    @media(max-width:1100px){.sidebar{padding-top:calc(20px + env(safe-area-inset-top,0px));padding-left:calc(18px + env(safe-area-inset-left,0px));padding-right:calc(18px + env(safe-area-inset-right,0px));}}
+    @media(max-width:760px){
+      .main{padding:18px 12px calc(28px + env(safe-area-inset-bottom,0px));}
+      .card{padding:16px;}
+      .beaker-wrap{flex-wrap:wrap;align-items:center;gap:14px;padding:15px 8px;}
+      .beaker-wrap>div:nth-child(2){width:min(100%,300px);}
+      .flask-area{flex-direction:column;align-items:center;gap:14px;padding:15px 12px;}
+      .flask-area>div:nth-child(2){width:100%;}
+      .flask-area>div:nth-child(3){width:100%;max-width:380px;min-width:0!important;}
+      .row3{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+      .row3 .field:last-child{grid-column:1/-1;}
+      .lab-guide-panel{max-height:min(78dvh,620px);overflow-y:auto;-webkit-overflow-scrolling:touch;}
+    }
+    @media(max-width:600px){
+      input,select{font-size:16px;min-height:44px;}
+      .row{gap:8px;}
+      .main{padding-left:12px;padding-right:12px;}
+      .topbar-tools{gap:6px;}
+      .lab-guide-dock{right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));}
+      .lab-guide-panel{width:min(340px,calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));}
+    }
+    @media(max-width:370px){
+      .row,.row3{grid-template-columns:1fr;}
+      .row3 .field:last-child{grid-column:auto;}
+      .kpi{grid-template-columns:1fr;}
+      .topbar h2{font-size:24px;}
+      .badge{white-space:normal;}
+    }
+    @supports(padding:max(0px)){
+      @media(max-width:760px){.main{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));}}
+    }
+    @media(hover:none){
+      .lab-guide-launcher:hover,.lab-guide-switch button:hover,.lab-guide-actions button:hover,.btn:hover{transform:none;}
+      .lab-guide-launcher:active,.btn:active,.lab-guide-actions button:active{filter:brightness(.96);}
+    }
+    @media(prefers-reduced-motion:reduce){.lab-guide-launcher,.lab-guide-panel{animation:none!important;}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">&#9878;</div>
+      <div>
+        <h1>Mangiferin NADES Virtual Lab</h1>
+        <p>M. indica leaves &bull; &beta;-Ala:CA&middot;H<sub>2</sub>O DES</p>
+      </div>
+    </div>
+    <nav class="nav">
+      <button class="active" onclick="showSection('des', this)"><span class="step-num">1</span> DES Preparation</button>
+      <button onclick="showSection('extraction', this)"><span class="step-num">2</span> Extraction (Stirring)</button>
+      <button onclick="showSection('tlc', this)"><span class="step-num">3</span> TLC</button>
+      <button onclick="showSection('assays', this)"><span class="step-num">4</span> Assays & Calculations</button>
+      <button onclick="showSection('doe', this)"><span class="step-num">5</span> DOE (17 runs)</button>
+      <button onclick="window.location.href='story_mode.html'"><span class="step-num">▶</span> Story Mode</button>
+      <button onclick="window.location.href='palak_research_studio.html'"><span class="step-num">✦</span> Research Studio</button>
+      <button onclick="window.location.href='references.html'"><span class="step-num">📚</span> Reference Library</button>
+    </nav>
+    <div class="side-note">
+      <strong>Simulation only.</strong> This virtual lab helps you plan and understand the workflow. It does <em>not</em> replace real experiments, measurements, or safety controls.
+      <br><br>
+      <strong>Fixed system:</strong> &beta;-alanine : citric acid monohydrate = 1:1 (molar). Total water = 20/30/40 wt%.
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h2 id="pageTitle">Step 1 — DES Preparation</h2>
+        <p id="pageDesc">Prepare the NADES solvent (β-alanine + citric acid monohydrate + water). Total water includes crystallization water from citric acid monohydrate.</p>
+      </div>
+      <div class="topbar-tools"><button class="btn secondary pwa-install-btn" id="pwaInstallBtn" type="button" hidden>Install app</button><div class="badge">Virtual simulation</div></div>
+    </div>
+    <!-- SECTION 1: DES PREP -->
+    <section id="sec-des" class="section active">
+      <div class="grid">
+        <div class="card span-5">
+          <h3>Formulation calculator</h3>
+          <p class="sub">1:1 molar β-alanine : citric acid monohydrate. Total water = added water + crystallization water from citric acid monohydrate.</p>
+          <div class="field">
+            <label for="waterPct">Total water (wt%)</label>
+            <select id="waterPct" onchange="calcDES()">
+              <option value="" selected>Choose target water</option>
+              <option value="20">20 wt% (W20)</option>
+              <option value="30">30 wt% (W30)</option>
+              <option value="40">40 wt% (W40)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="batchMass">Target final batch mass (g)</label>
+            <input id="batchMass" type="number" min="10" step="0.001" inputmode="decimal" placeholder="Enter a planned target mass" oninput="calcDES()" required />
+          </div>
+          <div class="result-box" id="desResult">
+            <table>
+              <tr><td>β-alanine (MW 89.09)</td><td id="r_ala">-</td></tr>
+              <tr><td>Citric acid monohydrate (MW 210.14)</td><td id="r_ca">-</td></tr>
+              <tr><td>Water to add</td><td id="r_water">-</td></tr>
+              <tr><td>Final batch mass (target)</td><td id="r_total">-</td></tr>
+              <tr><td>Nominal total water</td><td id="r_pct">-</td></tr>
+            </table>
+          </div>
+          <div class="note">Planning calculator only; the mass field starts blank and no formulation is assumed. Crystallization water from citric acid monohydrate is counted inside “total water”. Do not add unrecorded extra water. Confirm the recipe against reagent certificates and the approved protocol; record actual masses and final mass after cooling.</div>
+          <div class="btn-row">
+            <button class="btn" onclick="prepareDES()">Prepare DES (simulate)</button>
+            <button class="btn secondary" onclick="resetDES()">Reset</button>
+          </div>
+          <div class="status-line" id="desStatus"></div>
+        </div>
+
+        <div class="card span-7">
+          <h3>Virtual beaker</h3>
+          <p class="sub">Simulation of heating + stirring at 70 ± 2 °C until homogeneous.</p>
+          <div class="beaker-wrap" id="desStage" aria-label="Animated DES preparation simulation">
+            <div>
+              <div class="beaker">
+                <div class="liquid" id="desLiquid">
+                  <div class="liquid-label" id="desLiquidLabel">DES</div>
+                </div>
+                <div class="stir-bar" id="stirBar"></div>
+              </div>
+              <div class="beaker-caption">DES batch</div>
+            </div>
+            <div style="max-width:280px;">
+              <div class="param"><span class="k">Set temperature</span><span class="v">70 ± 2 °C</span></div>
+              <div class="param"><span class="k">Mixing</span><span class="v">Magnetic stirring</span></div>
+              <div class="param"><span class="k">Target</span><span class="v">Homogeneous clear liquid</span></div>
+              <div class="param"><span class="k">Expected time</span><span class="v">~90–120 min</span></div>
+              <div class="param"><span class="k">After cooling</span><span class="v">Check crystallization</span></div>
+              <div class="note green" id="desQC" style="display:none;"></div>
+            </div>
+          </div>
+          <div class="note">Real lab: use a pressure-unrated-safe vessel (do not heat tightly sealed). Limit evaporation. Record actual masses, temperature, time, final mass, and stability after cooling/overnight.</div>
+        </div>
+      </div>
+    </section>
+    <!-- SECTION 2: EXTRACTION -->
+    <section id="sec-extraction" class="section">
+      <div class="grid">
+        <div class="card span-5">
+          <h3>Extraction setup</h3>
+          <p class="sub">Simulation only. Planning defaults are not observations or an approved SOP. Proposed scale: 0.500 g leaf + 10.000 g solvent; verify the approved Design-Expert export and resolve the agitation/equipment method with the supervisor before wet-lab work.</p>
+          <div class="field">
+            <label for="doeRun">Load DOE run (optional)</label>
+            <select id="doeRun" onchange="loadDoeRun()">
+              <option value="custom">Custom</option>
+            </select>
+          </div>
+          <div class="row3">
+            <div class="field">
+              <label for="exTemp">Temperature (°C)</label>
+              <input id="exTemp" type="number" value="45" min="20" max="90" />
+            </div>
+            <div class="field">
+              <label for="exTime">Time (h)</label>
+              <input id="exTime" type="number" value="3" min="0.1" max="24" step="0.1" />
+            </div>
+            <div class="field">
+              <label for="exWater">Total water (wt%)</label>
+              <select id="exWater">
+                <option value="20">20</option>
+                <option value="30" selected>30</option>
+                <option value="40">40</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="leafMass">Leaf powder (g)</label>
+              <input id="leafMass" type="number" value="0.500" min="0.001" step="0.001" />
+            </div>
+            <div class="field">
+              <label for="solventMass">Solvent (g)</label>
+              <input id="solventMass" type="number" value="10.000" min="0.001" step="0.001" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn" onclick="startExtraction()">Start extraction (simulate)</button>
+            <button class="btn secondary" onclick="resetExtraction()">Reset</button>
+          </div>
+          <div class="progress-bar"><div class="fill" id="exProgress"></div></div>
+          <div class="status-line" id="exStatus">Ready.</div>
+          <div class="note">Real lab: monitor actual temperature, limit evaporation, record mass loss, centrifuge consistently, recover and measure extract volume/mass. Do not assume 10 g DES = 10 mL.</div>
+        </div>
+
+        <div class="card span-7">
+          <h3>Virtual extraction vessel</h3>
+          <p class="sub">Simulation only. Choose and document one workable agitation method before real runs; keep it consistent. Leaves may float — handle consistently.</p>
+          <div class="flask-area" id="flaskArea" aria-label="Animated extraction simulation"><div class="process-phase-banner" id="exPhaseLabel">Ready to simulate</div>
+            <div>
+              <div class="flask">
+                <div class="flask-neck"></div>
+                <div class="flask-body">
+                  <div class="flask-liquid" id="flaskLiquid"></div>
+                  <div class="leaf-bits" id="leafBits">
+                    <div class="leaf" style="left:20px; bottom:8px; transform:rotate(20deg);"></div>
+                    <div class="leaf" style="left:55px; bottom:18px; transform:rotate(-15deg);"></div>
+                    <div class="leaf" style="left:90px; bottom:6px; transform:rotate(35deg);"></div>
+                    <div class="leaf" style="left:40px; bottom:28px; transform:rotate(-30deg);"></div>
+                    <div class="leaf" style="left:75px; bottom:30px; transform:rotate(10deg);"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="hotplate" id="hotplate"></div>
+              <div class="temp-readout">Temperature: <span id="tempReadout">25 °C</span></div>
+            </div>
+            <div class="params-panel" style="min-width:260px;">
+              <div class="param"><span class="k">Mode</span><span class="v">Magnetic stirring</span></div>
+              <div class="param"><span class="k">Agitation</span><span class="v">Set &amp; record</span></div>
+              <div class="param"><span class="k">Ratio (leaf:solvent)</span><span class="v" id="ratioReadout">1:20</span></div>
+              <div class="param"><span class="k">Solvent</span><span class="v" id="solventReadout">W30</span></div>
+              <div class="param"><span class="k">Timer</span><span class="v" id="timerReadout">00:00 / 03:00 h</span></div>
+              <div class="param"><span class="k">Status</span><span class="v" id="runStatus">Idle</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- SECTION 3: TLC -->
+    <section id="sec-tlc" class="section">
+      <div class="grid">
+        <div class="card span-4">
+          <h3>TLC setup</h3>
+          <p class="sub">Mobile phase (your project): <strong>ethyl acetate : acetone : formic acid : water = 8:2:1:1</strong> (v/v/v/v).</p>
+
+          <div class="field">
+            <label>Samples to apply (same plate)</label>
+            <div class="checkbox-row"><input type="checkbox" id="laneS" checked onchange="renderTLC()"> <span><strong>S</strong> — Mangiferin standard (100 µg/mL)</span></div>
+            <div class="checkbox-row"><input type="checkbox" id="laneT" checked onchange="renderTLC()"> <span><strong>T</strong> — Leaf DES extract (diluted)</span></div>
+            <div class="checkbox-row"><input type="checkbox" id="laneB" checked onchange="renderTLC()"> <span><strong>B</strong> — Process blank (DES, no leaves)</span></div>
+            <div class="checkbox-row"><input type="checkbox" id="laneC" checked onchange="renderTLC()"> <span><strong>S+T</strong> — Co-spot (same origin)</span></div>
+            <div class="checkbox-row"><input type="checkbox" id="laneT2" onchange="renderTLC()"> <span><strong>T2</strong> — 2-fold diluted extract</span></div>
+          </div>
+
+          <div class="field">
+            <label for="tlcMangiferin">Is mangiferin present in the test extract? (simulation)</label>
+            <select id="tlcMangiferin" onchange="renderTLC()">
+              <option value="yes" selected>Yes (mangiferin band present)</option>
+              <option value="no">No / below detection</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="tlcLoading">Spot loading</label>
+            <select id="tlcLoading" onchange="renderTLC()">
+              <option value="good" selected>Good (narrow band, 2–5 µL)</option>
+              <option value="overload">Overloaded (broad/diffuse)</option>
+            </select>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn" onclick="developTLC()">Develop plate</button>
+            <button class="btn secondary" onclick="resetTLC()">Reset</button>
+          </div>
+
+          <div class="result-box" style="margin-top:16px;">
+            <table>
+              <tr><td>Solvent front distance</td><td id="tlcFront">8.0 cm</td></tr>
+              <tr><td>Standard (S) mangiferin distance</td><td id="tlcDistS">-</td></tr>
+              <tr><td>Test (T) mangiferin distance</td><td id="tlcDistT">-</td></tr>
+              <tr><td>Rf (S)</td><td id="tlcRfS">-</td></tr>
+              <tr><td>Rf (T)</td><td id="tlcRfT">-</td></tr>
+            </table>
+          </div>
+          <div class="note" id="tlcInterpretation">Run the plate to see the simulated result.</div>
+        </div>
+
+        <div class="card span-8">
+          <h3>TLC plate (silica gel 60 F254)</h3>
+          <p class="sub">Visualize under UV 254 nm after development. Draw origin in pencil ~1.5 cm from bottom; develop to ~8 cm.</p>
+          <div class="tlc-plate-wrap">
+            <div class="tlc-plate" id="tlcPlate">
+              <div class="tlc-front-label">solvent front (8.0 cm)</div>
+              <div class="tlc-front"></div>
+              <div class="tlc-origin-label">origin</div>
+              <div class="tlc-origin"></div>
+              <div class="tlc-solvent-front" id="solventFront"></div>
+              <div class="tlc-solvent"></div>
+              <!-- lanes injected by JS -->
+            </div>
+            <div class="tlc-legend">
+              <span><span class="swatch"></span>mangiferin band (same Rf as S)</span>
+              <span><span class="swatch" style="background:#b7c7a8; box-shadow:none;"></span>other faint matrix band (illustrative)</span>
+            </div>
+          </div>
+          <div class="note green" style="margin-top:14px;">
+            <strong>Real-lab checklist:</strong> saturate chamber 15–20 min; apply narrow bands (2–5 µL), dry between passes; keep origin above solvent level; mark front immediately; view at 254/366 nm; calculate Rf = distance spot / distance front. A co-spot single unresolved band supports co-migration, not purity. TLC is not quantitative yield.
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- SECTION 4: ASSAYS -->
+    <section id="sec-assays" class="section">
+      <div class="grid">
+        <div class="card span-6">
+          <h3>Mangiferin yield calculator</h3>
+          <p class="sub">Inputs are intentionally blank until measured values are available. Use checked quantitative HPLC-DAD or HPTLC data; the page does not validate them. Do not assume 10 g DES = 10 mL.</p>
+          <div class="row">
+            <div class="field"><label for="mConc">C = mangiferin concentration (mg/mL)</label><input id="mConc" type="number" min="0" step="any" inputmode="decimal" placeholder="Measured concentration" required></div>
+            <div class="field"><label for="mDF">DF = dilution factor</label><input id="mDF" type="number" min="1" step="any" inputmode="decimal" placeholder="Total dilution factor" required></div>
+          </div>
+          <div class="row">
+            <div class="field"><label for="mVol">V = extract volume recovered (mL)</label><input id="mVol" type="number" min="0.000001" step="any" inputmode="decimal" placeholder="Measured recovered volume" required></div>
+            <div class="field"><label for="mDry">m_dry = dry leaf mass (g)</label><input id="mDry" type="number" min="0.000001" step="any" inputmode="decimal" placeholder="Measured dry leaf mass" required></div>
+          </div>
+          <div class="btn-row"><button class="btn" onclick="calcYield()">Calculate yield</button></div>
+          <div class="result-box"><table>
+            <tr><td>Mangiferin yield</td><td id="yieldOut">-</td></tr>
+            <tr><td>Formula</td><td style="font-family:var(--sans); font-size:12px; font-weight:500;">Y = (C × DF × V) / m_dry</td></tr>
+          </table></div>
+          <div class="note">Report as <strong>mg mangiferin / g dry leaf</strong>. If you only have extract mass, convert using measured density (V = m/ρ), not a 1 g = 1 mL assumption.</div>
+        </div>
+
+        <div class="card span-6">
+          <h3>TPC calculator (Folin–Ciocalteu)</h3>
+          <p class="sub">Inputs are intentionally blank until measured values are available. Use a checked gallic-acid calibration and matrix controls. TPC is a reducing-capacity estimate, not mangiferin-specific.</p>
+          <div class="row">
+            <div class="field"><label for="tConc">C_GAE (mg/mL from calibration)</label><input id="tConc" type="number" min="0" step="any" inputmode="decimal" placeholder="Measured GAE concentration" required></div>
+            <div class="field"><label for="tDF">DF = dilution factor</label><input id="tDF" type="number" min="1" step="any" inputmode="decimal" placeholder="Total dilution factor" required></div>
+          </div>
+          <div class="row">
+            <div class="field"><label for="tVol">V = extract volume (mL)</label><input id="tVol" type="number" min="0.000001" step="any" inputmode="decimal" placeholder="Measured recovered volume" required></div>
+            <div class="field"><label for="tDry">m_dry = dry leaf mass (g)</label><input id="tDry" type="number" min="0.000001" step="any" inputmode="decimal" placeholder="Measured dry leaf mass" required></div>
+          </div>
+          <div class="btn-row"><button class="btn" onclick="calcTPC()">Calculate TPC</button></div>
+          <div class="result-box"><table>
+            <tr><td>TPC</td><td id="tpcOut">-</td></tr>
+            <tr><td>Formula</td><td style="font-family:var(--sans); font-size:12px; font-weight:500;">TPC = (C_GAE × DF × V) / m_dry</td></tr>
+          </table></div>
+          <div class="note">Use process blank / matrix-matched checks. Read at 760 nm after consistent incubation.</div>
+        </div>
+
+        <div class="card span-7">
+          <h3>DPPH intermediate calculator (% inhibition)</h3>
+          <p class="sub">One dose-response point only—not R3. Proposed pilot: 1 mL sample + 1 mL 0.100 mM working DPPH (final 0.050 mM), 30 min dark, 517 nm. Validate matrix handling and define one concentration basis; candidate R3 is DPPH IC50 (µg/mL), pending confirmation against the approved Design-Expert export and supervisor decision.</p>
+          <div class="row3">
+            <div class="field"><label for="dControl">A control (DPPH + solvent)</label><input id="dControl" type="number" min="0.000001" step="any" inputmode="decimal" placeholder="Measured after matched 1:1 mix" required></div>
+            <div class="field"><label for="dSample">A sample + DPPH</label><input id="dSample" type="number" min="0" step="any" inputmode="decimal" placeholder="Measured sample + DPPH" required></div>
+            <div class="field"><label for="dBlank">A sample colour blank (no DPPH)</label><input id="dBlank" type="number" min="0" step="any" inputmode="decimal" placeholder="Measured sample-only blank" required></div>
+          </div>
+          <div class="btn-row"><button class="btn" onclick="calcDPPH()">Calculate % inhibition</button></div>
+          <div class="result-box"><table>
+            <tr><td>A corrected</td><td id="dCorrOut">-</td></tr>
+            <tr><td>% Inhibition</td><td id="dOut">-</td></tr>
+            <tr><td>Formula</td><td style="font-family:var(--sans); font-size:12px; font-weight:500;">[(A_control − A_corr) / A_control] × 100</td></tr>
+          </table></div>
+          <div class="note red">This computes an intermediate percent-inhibition point only; it does not calculate IC50 and is not the DOE R3 field. Control absorbance must be measured after the same final 1:1 mix and reaction conditions. Sample-colour subtraction does not correct all DES/process chemistry. Validate a matrix correction and define the extract-concentration basis before DOE; never use whole-paste mass as a proxy for mangiferin.</div>
+        </div>
+
+        <div class="card span-5">
+          <h3>Illustrative whole-paste DPPH range-finding (unvalidated)</h3>
+          <p class="sub">Illustrative only: calculated from a proposed 0.100 g paste in 10.00 mL methanol, if fully dissolved. These whole-paste concentrations are not a validated assay or approved DOE R3 basis. Confirm the response type/units and a comparable concentration basis before estimating any IC50.</p>
+          <table class="data">
+            <thead><tr><th>Tube</th><th>Stock</th><th>MeOH</th><th>Final (after 1:1 DPPH)</th></tr></thead>
+            <tbody>
+              <tr><td>P1</td><td>200 µL</td><td>4800 µL</td><td>0.20 mg/mL</td></tr>
+              <tr><td>P2</td><td>400 µL</td><td>4600 µL</td><td>0.40 mg/mL</td></tr>
+              <tr><td>P3</td><td>600 µL</td><td>4400 µL</td><td>0.60 mg/mL</td></tr>
+              <tr><td>P4</td><td>800 µL</td><td>4200 µL</td><td>0.80 mg/mL</td></tr>
+              <tr><td>P5</td><td>1000 µL</td><td>4000 µL</td><td>1.00 mg/mL</td></tr>
+            </tbody>
+          </table>
+          <div class="note">Also run: DPPH control, DES/matrix blanks (W20/W30/W40), sample colour blanks (no DPPH), and a positive control (Trolox/ascorbic acid).</div>
+        </div>
+      </div>
+    </section>
+    <!-- SECTION 5: DOE -->
+    <section id="sec-doe" class="section">
+      <div class="grid">
+        <div class="card span-12">
+          <h3>17-run Box–Behnken DOE (Design-Expert)</h3>
+          <p class="sub">A = Temperature (30/45/60 °C), B = Time (1/3/5 h), C = Total water (20/30/40 wt%). Fixed: 1:1 β-alanine:citric acid monohydrate; 0.500 g leaf + 10.000 g solvent. The table is aligned to the latest recorded screenshot but remains a draft pending the approved Design-Expert export; settle and document a reproducible agitation method before physical runs.</p>
+          <div class="note green" style="margin-bottom:14px;">
+            <strong>Draft design only:</strong> Response Surface &gt; Box-Behnken &gt; 3 numeric factors, 1 block, 5 center points, 17 runs. Factor C is planned at 20/30/40 wt% total water. The current app schedule follows the latest recorded screenshot and remains pending comparison with the approved Design-Expert export. Responses: R1 mangiferin yield (mg/g dry leaf), R2 TPC (mg GAE/g dry leaf), Candidate R3 DPPH IC50 (µg/mL; endpoint/basis pending approval). Do not execute from this simulation.
+          </div>
+          <div style="overflow:auto;">
+            <table class="data" id="doeTable">
+              <thead>
+                <tr>
+                  <th>Run</th><th>Std</th><th>A: Temp (°C)</th><th>B: Time (h)</th><th>C: Water (wt%)</th><th>Batch</th><th>Leaf (g)</th><th>Solvent (g)</th><th>Type</th><th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="doeBody"></tbody>
+            </table>
+          </div>
+          <div class="note" style="margin-top:14px;">
+            Center points (45 °C, 3 h, 30 wt%) must be performed as <strong>5 separate independent extractions</strong>, not repeated measurements of one extract. Follow the randomized run order. Record actual temperature, actual time, mass loss, and observations.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="lab-guide-dock" id="labGuideDock">
+  <section class="lab-guide-panel" id="labGuidePanel" aria-labelledby="labGuideTitle" aria-live="polite" hidden>
+    <div class="lab-guide-head">
+      <img id="labGuideImage" src="assets/bhumika-3d.png" alt="" width="848" height="1264" decoding="async">
+      <div><small>YOUR VIRTUAL LAB COMPANION</small><strong id="labGuideTitle">Bhumika</strong></div>
+      <button class="lab-guide-close" id="labGuideClose" type="button" aria-label="Close guide panel">×</button>
+    </div>
+    <div class="lab-guide-tip" id="labGuideTip" role="status">Choose a guide and I’ll help you plan the next step.</div>
+    <div class="lab-guide-switch" role="group" aria-label="Choose lab guide">
+      <button type="button" data-guide="bhumika" aria-pressed="true">Bhumika · planning</button>
+      <button type="button" data-guide="palak" aria-pressed="false">Palak · safety</button>
+    </div>
+    <div class="lab-guide-actions"><button class="lab-hear" id="labGuideHear" type="button">▶ Hear Bhumika’s voice</button><button id="labGuideNext" type="button" aria-label="Show another guide tip">Next tip →</button></div>
+    <p class="lab-guide-foot">Training simulation only. Character tips do not replace your protocol, supervisor, SDS or equipment manual.</p>
+  </section>
+  <button class="lab-guide-launcher" id="labGuideLauncher" type="button" aria-expanded="false" aria-controls="labGuidePanel">
+    <span class="guide-launcher-face"><img id="labGuideMiniImage" src="assets/bhumika-3d.png" alt="" width="848" height="1264" decoding="async"></span>
+    <span class="guide-launcher-copy"><small>LAB COMPANION · ASK FOR HELP</small><strong>Ask <span id="labGuideMiniName">Bhumika</span></strong></span>
+    <span class="guide-launcher-spark" aria-hidden="true">✦</span>
+  </button>
+</div>
+
+<script>
+  // ---------- DATA ----------
+  // Screenshot-aligned draft order only; compare every row with the approved Design-Expert export before execution.
+  // It does not certify the screenshot or generated schedule as the approved design.
+  const DOE_RUNS = [
+    {run:1, std:3,  A:30, B:5, C:30, batch:'W30', type:'IBFact'},
+    {run:2, std:6,  A:60, B:3, C:20, batch:'W20', type:'IBFact'},
+    {run:3, std:10, A:45, B:5, C:20, batch:'W20', type:'IBFact'},
+    {run:4, std:1,  A:30, B:1, C:30, batch:'W30', type:'IBFact'},
+    {run:5, std:9,  A:45, B:1, C:20, batch:'W20', type:'IBFact'},
+    {run:6, std:17, A:45, B:3, C:30, batch:'W30', type:'Center'},
+    {run:7, std:8,  A:60, B:3, C:40, batch:'W40', type:'IBFact'},
+    {run:8, std:14, A:45, B:3, C:30, batch:'W30', type:'Center'},
+    {run:9, std:4,  A:60, B:5, C:30, batch:'W30', type:'IBFact'},
+    {run:10,std:13, A:45, B:3, C:30, batch:'W30', type:'Center'},
+    {run:11,std:2,  A:60, B:1, C:30, batch:'W30', type:'IBFact'},
+    {run:12,std:16, A:45, B:3, C:30, batch:'W30', type:'Center'},
+    {run:13,std:7,  A:30, B:3, C:40, batch:'W40', type:'IBFact'},
+    {run:14,std:12, A:45, B:5, C:40, batch:'W40', type:'IBFact'},
+    {run:15,std:11, A:45, B:1, C:40, batch:'W40', type:'IBFact'},
+    {run:16,std:15, A:45, B:3, C:30, batch:'W30', type:'Center'},
+    {run:17,std:5,  A:30, B:3, C:20, batch:'W20', type:'IBFact'}
+  ];
+
+  // ---------- NAV ----------
+  const titles = {
+    des: ['Step 1 — DES Preparation', 'Prepare the NADES solvent (β-alanine + citric acid monohydrate + water). Total water includes crystallization water from citric acid monohydrate.'],
+    extraction: ['Step 2 — Extraction (method pending approval)', 'After supervisor/equipment approval, extract mango leaf powder in DES using the approved DOE conditions. Scale: planned 0.500 g leaf + 10.000 g solvent. Record the selected mixing method and actual conditions.'],
+    tlc: ['Step 3 — TLC (Thin-Layer Chromatography)', 'Screen for mangiferin using your mobile phase (ethyl acetate : acetone : formic acid : water = 8:2:1:1). Compare standard, test, blank, and co-spot on the same plate.'],
+    assays: ['Step 4 — Assays & Calculations', 'Calculate mangiferin yield, TPC, and DPPH inhibition. Use measured values from your real experiments.'],
+    doe: ['Step 5 — DOE (17-run Box–Behnken)', 'The updated 17-run Design-Expert BBD matrix (20/30/40 wt% total water). Load a run into the extraction simulator.']
+  };
+  const labGuideData = {
+    bhumika: {name:'Bhumika', voiceLabel:'Hear Bhumika’s voice', image:'assets/bhumika-3d.png'},
+    palak: {name:'Palak', voiceLabel:'Hear Palak’s voice', image:'assets/palak-portrait-v2.png'}
+  };
+  const labGuideTips = {
+    des: {
+      bhumika:[
+        'Confirm β-alanine : citric acid monohydrate = 1:1 molar. W20/W30/W40 total water includes hydrate water; record actual mass and stability after cooling.',
+        'After heating, cool to room temperature and check mass and crystallization after cooling, overnight and 7 days. Never add water by eye.'
+      ],
+      palak:[
+        'Never heat a tightly sealed vessel. Record actual masses, cooling checks and any loss; do not top up by eye. The beaker animation cannot verify a real batch.',
+        'Use a vessel and cover arrangement allowed by your SOP. The simulated clear liquid is not evidence that a real batch is homogeneous or stable.'
+      ]
+    },
+    extraction: {
+      bhumika:[
+        'Use 0.500 g leaf + 10.000 g DES by mass. Keep every DOE run separate, including centre runs 6, 8, 10, 12 and 16.',
+        'Follow the latest screenshot’s Run order. Define one timer start rule, record actual sample temperature and keep the approved mixing method constant.'
+      ],
+      palak:[
+        'Your lab currently has no magnetic stirrer. Resolve and document one reproducible method before real DOE work; static or ultrasound is not magnetic stirring.',
+        'Use only compatible, rated centrifuge tubes and a documented rotor/RCF setting. Do not guess RPM or treat the supernatant as DES-free.'
+      ]
+    },
+    tlc: {
+      bhumika:[
+        'Run standard, sample, process blank and co-spot on one plate. Mark the solvent front promptly; treat a matching spot as screening evidence only.',
+        'Keep bands narrow, dry between applications and repeat with a same-plate standard. A co-spot is useful, but co-migration is not identity.'
+      ],
+      palak:[
+        'Rf does not prove identity, purity or quantity. Use quantitative HPTLC or HPLC-DAD for mangiferin response; simulated spots are not observations.',
+        'Include the DES process blank and controls. TLC band darkness is not a validated mangiferin yield measurement.'
+      ]
+    },
+    assays: {
+      bhumika:[
+        'Use calibrated mangiferin analysis, Folin–Ciocalteu for TPC, and matrix-checked DPPH. Confirm the approved DPPH response first; fit IC₅₀ only if approved and measured values bracket 50% inhibition.',
+        'Report TPC as mg GAE per g dry leaf. It is a total-phenolic response—not a mangiferin-specific measurement.'
+      ],
+      palak:[
+        'Calculators perform arithmetic; they do not validate measurements. Check blanks, calibration, positive controls, colour and DES matrix effects.',
+        'If IC₅₀ is approved as R3 and values do not bracket 50% inhibition, extend the measured concentration range instead of extrapolating.'
+      ]
+    },
+    doe: {
+      bhumika:[
+        'Follow the latest Design-Expert Run sequence. Each run uses 0.500 g leaf and 10.000 g DES; keep the five centre extractions independent.',
+        'The five W30 centre points are Runs 6, 8, 10, 12 and 16. Each is a separate 10 g solvent + 0.500 g leaf extraction.'
+      ],
+      palak:[
+        'Run order is not Std order. Do not enter training values as results; leave responses blank until real, checked measurements exist.',
+        'Keep each extract separate through clarification and analysis. A simulated run, sample number or score cannot become an experimental result.'
+      ]
+    }
+  };
+  let activeLabSection='des', labGuideId='bhumika', labGuideTipIndex=0, labGuideOverride='', labGuideAudio=null;
+  const labGuidePanel=document.getElementById('labGuidePanel');
+  const labGuideDock=document.getElementById('labGuideDock');
+  function updateLabGuide(){
+    const profile=labGuideData[labGuideId]||labGuideData.bhumika;
+    document.getElementById('labGuideImage').src=profile.image;
+    document.getElementById('labGuideMiniImage').src=profile.image;
+    document.getElementById('labGuideTitle').textContent=profile.name;
+    document.getElementById('labGuideMiniName').textContent=profile.name;
+    document.getElementById('labGuideHear').textContent='▶ '+profile.voiceLabel;
+    document.querySelectorAll('.lab-guide-switch button').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.guide===labGuideId)));
+    const available=labGuideTips[activeLabSection]?.[labGuideId]||labGuideTips.des[labGuideId];
+    const tip=labGuideOverride||(Array.isArray(available)?available[labGuideTipIndex%available.length]:available);
+    const tipEl=document.getElementById('labGuideTip');
+    tipEl.textContent=tip;
+    tipEl.classList.toggle('is-caution',labGuideId==='palak');
+  }
+  function setLabGuide(id){
+    if(!labGuideData[id])return;
+    labGuideId=id;labGuideTipIndex=0;labGuideOverride='';
+    try{localStorage.setItem('mangiferinGuide',id);}catch(_){ }
+    updateLabGuide();
+  }
+  function setLabGuideContext(message,section=activeLabSection){
+    if(labGuideTips[section])activeLabSection=section;
+    if(message)labGuideOverride=message;
+    updateLabGuide();
+  }
+  function showLabGuide(message,section=activeLabSection){
+    setLabGuideContext(message,section);
+    labGuidePanel.hidden=false;
+    labGuideDock.classList.add('is-open');
+    document.getElementById('labGuideLauncher').setAttribute('aria-expanded','true');
+  }
+  function hideLabGuide(){
+    labGuidePanel.hidden=true;
+    labGuideDock.classList.remove('is-open');
+    document.getElementById('labGuideLauncher').setAttribute('aria-expanded','false');
+  }
+  function playLabGuideVoice(){
+    if(labGuideAudio){labGuideAudio.pause();labGuideAudio.currentTime=0;}
+    const suffix=activeLabSection==='des'?'lab_des':'intro';
+    try{
+      labGuideAudio=new Audio('assets/voices/'+labGuideId+'_'+suffix+'.mp3');
+      const result=labGuideAudio.play();
+      if(result&&typeof result.catch==='function')result.catch(()=>showLabGuide('If audio is blocked, check your browser’s site sound settings. The written step guide remains available.'));
+    }catch(_){showLabGuide('Audio is unavailable in this browser; the written step guide remains available.');}
+  }
+  function nextLabGuideTip(){
+    const available=labGuideTips[activeLabSection]?.[labGuideId]||labGuideTips.des[labGuideId];
+    labGuideTipIndex=(labGuideTipIndex+1)%(Array.isArray(available)?available.length:1);
+    labGuideOverride='';
+    updateLabGuide();
+  }
+  try{const savedGuide=localStorage.getItem('mangiferinGuide');if(savedGuide&&labGuideData[savedGuide])labGuideId=savedGuide;}catch(_){ }
+  updateLabGuide();
+  document.getElementById('labGuideLauncher').addEventListener('click',()=>labGuidePanel.hidden?showLabGuide('',activeLabSection):hideLabGuide());
+  document.getElementById('labGuideClose').addEventListener('click',hideLabGuide);
+  document.getElementById('labGuideHear').addEventListener('click',playLabGuideVoice);
+  document.getElementById('labGuideNext').addEventListener('click',nextLabGuideTip);
+  document.querySelectorAll('.lab-guide-switch button').forEach(button=>button.addEventListener('click',()=>setLabGuide(button.dataset.guide)));
+
+  function showSection(name, btn) {
+    activeLabSection=name;
+    labGuideTipIndex=0;
+    labGuideOverride='';
+    updateLabGuide();
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('sec-' + name).classList.add('active');
+    document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('pageTitle').textContent = titles[name][0];
+    document.getElementById('pageDesc').textContent = titles[name][1];
+  }
+
+  // ---------- DES CALC ----------
+  function calcDES() {
+    const pct = Number(document.getElementById('waterPct').value); // total water wt%
+    const totalInput = document.getElementById('batchMass');
+    const total = totalInput.value.trim()==='' ? NaN : totalInput.valueAsNumber;
+    const outputs=['r_ala','r_ca','r_water','r_total','r_pct'].map(id=>document.getElementById(id));
+    if(!Number.isFinite(pct)||![20,30,40].includes(pct)||!Number.isFinite(total)||total<10){
+      outputs.forEach(el=>el.textContent='—');
+      return null;
+    }
+    // MWs
+    const MW_ALA = 89.09;
+    const MW_CA_MONO = 210.14; // citric acid monohydrate
+    const MW_WATER = 18.015;
+    // For 1:1 molar beta-alanine : citric acid monohydrate
+    // Let n = moles of each component
+    // Mass of alanine = n * MW_ALA
+    // Mass of CA mono = n * MW_CA_MONO (includes 1 mole crystallization water per mole)
+    // Added water = w_add grams
+    // Total mass = n*MW_ALA + n*MW_CA_MONO + w_add = total
+    // Total water mass = w_add + n*MW_WATER (crystallization water in CA monohydrate) = (pct/100)*total
+    // From water equation: w_add = (pct/100)*total - n*MW_WATER
+    // Substitute into mass equation: n*MW_ALA + n*MW_CA_MONO + (pct/100)*total - n*MW_WATER = total
+    // n * (MW_ALA + MW_CA_MONO - MW_WATER) = total * (1 - pct/100)
+    // n = total * (1 - pct/100) / (MW_ALA + MW_CA_MONO - MW_WATER)
+    const denom = (MW_ALA + MW_CA_MONO - MW_WATER);
+    const n = total * (1 - pct/100) / denom;
+    const ala = n * MW_ALA;
+    const ca = n * MW_CA_MONO;
+    const waterAdd = (pct/100) * total - n * MW_WATER;
+    const totalWater = waterAdd + n * MW_WATER;
+
+    if(![ala,ca,waterAdd,total,totalWater].every(Number.isFinite)||waterAdd<0){
+      outputs.forEach(el=>el.textContent='Check formulation inputs');
+      return null;
+    }
+    document.getElementById('r_ala').textContent = ala.toFixed(3) + ' g';
+    document.getElementById('r_ca').textContent = ca.toFixed(3) + ' g';
+    document.getElementById('r_water').textContent = waterAdd.toFixed(3) + ' g (mass; do not substitute mL without density)';
+    document.getElementById('r_total').textContent = total.toFixed(3) + ' g';
+    document.getElementById('r_pct').textContent = (100*totalWater/total).toFixed(2) + ' wt% (includes CA·H2O water)';
+    return {ala, ca, waterAdd, total, pct};
+  }
+
+  let desTimers = [];
+  function prepareDES() {
+    const v = calcDES();
+    if (!v) {
+      document.getElementById('desStatus').textContent = 'Enter a finite target batch mass of at least 10 g and select W20, W30 or W40.';
+      document.getElementById('batchMass').reportValidity();
+      return;
+    }
+    if (v.waterAdd < -0.01) {
+      document.getElementById('desStatus').innerHTML = '<span style="color:#b53d3d;font-weight:700;">Impossible formulation: total water % is too low for this solid composition.</span>';
+      return;
+    }
+    resetDES(true);
+    const liquid = document.getElementById('desLiquid');
+    const bar = document.getElementById('stirBar');
+    const label = document.getElementById('desLiquidLabel');
+    const status = document.getElementById('desStatus');
+    const qc = document.getElementById('desQC');
+    const stage = document.getElementById('desStage');
+    showLabGuide('Let’s prepare the simulated solvent in stages. Check the hydrate-water calculation first; this animation cannot verify a real formulation.','des');
+    stage.classList.remove('is-mixing','is-complete');
+    stage.classList.add('is-heating');
+    status.innerHTML = 'Adding β-alanine, citric acid monohydrate, and water...';
+    setLabGuideContext('Weigh the calculated components carefully. W20, W30 and W40 refer to total water, including the hydrate contribution.','des');
+    liquid.style.height = '15%';
+    desTimers.push(setTimeout(() => {
+      status.innerHTML = 'Heating to <strong>70 ± 2 °C</strong> with magnetic stirring...';
+      setLabGuideContext('Simulated warming and stirring are underway. In real work, do not tightly seal a heated vessel; record the actual temperature.','des');
+      liquid.style.height = '45%';
+      bar.classList.add('spin');
+    }, 600));
+    desTimers.push(setTimeout(() => {
+      status.innerHTML = 'Mixing... solids dissolving (simulation).';
+      setLabGuideContext('The simulated liquid is mixing. Check the real batch visually and by mass only after it cools; the animation is not an observation.','des');
+      stage.classList.add('is-mixing');
+      liquid.style.height = '65%';
+    }, 1600));
+    desTimers.push(setTimeout(() => {
+      liquid.style.height = '78%';
+      liquid.classList.add('ready');
+      label.textContent = 'W' + v.pct + ' DES';
+      label.classList.add('show');
+      bar.classList.remove('spin');
+      stage.classList.remove('is-heating','is-mixing');
+      stage.classList.add('is-complete');
+      status.innerHTML = '<strong>Homogeneous clear liquid formed (simulated).</strong> Cool to room temperature, record final mass, and check for crystallization/phase separation after cooling, overnight, and 7 days.';
+      qc.style.display = 'block';
+      qc.innerHTML = '<strong>QC checklist:</strong> actual masses recorded? Final mass checked? No unrecorded water top-up? Stable after cooling? Labeled (batch, date, total water wt%)?';
+      showLabGuide('Simulation complete. In the real workflow, cool, record the final mass, and check for crystallization/phase separation. Do not top up by eye.','des');
+      desTimers=[];
+    }, 3000));
+  }
+  function resetDES(keepCalc) {
+    desTimers.forEach(clearTimeout);desTimers=[];
+    const liquid = document.getElementById('desLiquid');
+    liquid.style.height = '0%';
+    liquid.classList.remove('ready');
+    document.getElementById('desLiquidLabel').classList.remove('show');
+    document.getElementById('stirBar').classList.remove('spin');
+    document.getElementById('desStage').classList.remove('is-heating','is-mixing','is-complete');
+    document.getElementById('desQC').style.display = 'none';
+    if (!keepCalc) document.getElementById('desStatus').innerHTML = '';
+    else document.getElementById('desStatus').innerHTML = '';
+  }
+  // ---------- EXTRACTION ----------
+  let exInterval = null;
+  let exElapsed = 0;
+  let exTotal = 0;
+  function populateDoeSelect() {
+    const sel = document.getElementById('doeRun');
+    DOE_RUNS.forEach(r => {
+      const opt = document.createElement('option');
+      opt.value = r.run;
+      opt.textContent = `Run ${r.run} (Std ${r.std}) — ${r.A}°C, ${r.B} h, ${r.C}% water (${r.batch})${r.type==='Center'?' [CENTER]':''}`;
+      sel.appendChild(opt);
+    });
+  }
+  function loadDoeRun() {
+    const val = document.getElementById('doeRun').value;
+    if (val === 'custom') return;
+    const r = DOE_RUNS.find(x => x.run === parseInt(val));
+    if (!r) return;
+    document.getElementById('exTemp').value = r.A;
+    document.getElementById('exTime').value = r.B;
+    document.getElementById('exWater').value = r.C;
+    updateExtractionReadouts();
+  }
+  function updateExtractionReadouts() {
+    const tempField=document.getElementById('exTemp'),timeField=document.getElementById('exTime');
+    const leafField=document.getElementById('leafMass'),solventField=document.getElementById('solventMass');
+    const temp=tempField.value.trim()===''?NaN:tempField.valueAsNumber;
+    const time=timeField.value.trim()===''?NaN:timeField.valueAsNumber;
+    const water=Number(document.getElementById('exWater').value);
+    const leaf=leafField.value.trim()===''?NaN:leafField.valueAsNumber;
+    const solv=solventField.value.trim()===''?NaN:solventField.valueAsNumber;
+    document.getElementById('tempReadout').textContent=Number.isFinite(temp)?temp+' °C':'—';
+    document.getElementById('ratioReadout').textContent=Number.isFinite(leaf)&&leaf>0&&Number.isFinite(solv)&&solv>0?'1:'+(solv/leaf).toFixed(1):'—';
+    document.getElementById('solventReadout').textContent=[20,30,40].includes(water)?'W'+water:'—';
+    const totalMin=Number.isFinite(time)&&time>0?Math.round(time*60):NaN;
+    document.getElementById('timerReadout').textContent=Number.isFinite(totalMin)?'00:00 / '+fmtTime(totalMin*60):'00:00 / —';
+    return {temp,time,water,leaf,solv};
+  }
+  function fmtTime(sec) {
+    const h = Math.floor(sec/3600);
+    const m = Math.floor((sec%3600)/60);
+    const s = Math.floor(sec%60);
+    if (h > 0) return String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0') + ' h';
+    return String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+  }
+  function setExtractionPhase(phase){
+    const area=document.getElementById('flaskArea');
+    const label=document.getElementById('exPhaseLabel');
+    area.classList.remove('is-heating','is-mixing','is-complete');
+    const phases={
+      wetting:{label:'Wetting leaf particles · simulated',tip:'The simulated leaves are dispersing. In real work, use a consistent loading sequence and the same approved agitation method for every run.'},
+      warming:{label:'Warming toward setpoint · simulated',tip:'The animation is warming the sample. For real work, monitor actual sample temperature—not only the bath or hotplate setting.'},
+      extracting:{label:'Mixing and extraction · simulated',tip:'Keep temperature, timer rule, vessel and approved mixing method consistent. This moving flask does not verify real mixing or extraction.'},
+      holding:{label:'Holding the simulated condition',tip:'The timer is nearing its simulated endpoint. Record any real temperature drift or method deviation rather than correcting it silently.'},
+      complete:{label:'Extraction complete · simulated',tip:'Simulation complete. Real work still requires consistent clarification, labelled recovery, and actual mass or volume records.'}
+    };
+    const info=phases[phase]||phases.wetting;
+    label.textContent=info.label;
+    if(phase==='wetting')area.classList.add('is-mixing');
+    if(['warming','extracting','holding'].includes(phase))area.classList.add('is-heating','is-mixing');
+    if(phase==='complete')area.classList.add('is-complete');
+    setLabGuideContext(info.tip,'extraction');
+  }
+  function startExtraction() {
+    resetExtraction(true);
+    const p = updateExtractionReadouts();
+    const valid=Number.isFinite(p.temp)&&p.temp>=20&&p.temp<=90&&Number.isFinite(p.time)&&p.time>=0.1&&p.time<=24&&[20,30,40].includes(p.water)&&Number.isFinite(p.leaf)&&p.leaf>0&&Number.isFinite(p.solv)&&p.solv>0;
+    if(!valid){
+      document.getElementById('runStatus').textContent='Check setup';
+      document.getElementById('exStatus').textContent='Use finite values: temperature 20–90 °C, time 0.1–24 h, water 20/30/40 wt%, and positive leaf/solvent masses.';
+      return;
+    }
+    exTotal = Math.round(p.time * 3600); // simulated seconds; guarded to 0.1–24 h above
+    exElapsed = 0;
+    // Each 200 ms timer tick advances 5 simulated minutes (about 25 simulated minutes per real second).
+    const simSecondsPerInterval = 300;
+    document.getElementById('flaskLiquid').classList.add('extracting');
+    document.getElementById('runStatus').textContent = 'Running';
+    document.getElementById('exStatus').innerHTML = 'Extraction running at <strong>' + p.temp + ' °C</strong> for ' + p.time + ' h (simulated, accelerated)...';
+    showLabGuide('The flask will animate wetting, warming and simulated extraction. This is not a real measurement. Resolve and document your reproducible agitation method before physical DOE work.','extraction');
+    setExtractionPhase('wetting');
+    exInterval = setInterval(() => {
+      exElapsed += simSecondsPerInterval;
+      const pct=Math.min(100,(exElapsed/exTotal)*100);
+      const phase=pct<8?'wetting':(pct<20?'warming':(pct<88?'extracting':(pct<100?'holding':'complete')));
+      if(phase!==startExtraction.currentPhase){startExtraction.currentPhase=phase;setExtractionPhase(phase);}
+      if (exElapsed >= exTotal) {
+        exElapsed = exTotal;
+        clearInterval(exInterval);
+        exInterval = null;
+        startExtraction.currentPhase='complete';
+        setExtractionPhase('complete');
+        document.getElementById('runStatus').textContent = 'Complete';
+        document.getElementById('exStatus').innerHTML = '<strong>Extraction complete (simulated).</strong> Next: centrifuge (record conditions), recover supernatant, record volume/mass, label sample, store protected from light at -20 °C until analysis.';
+        document.querySelectorAll('.leaf').forEach(l => l.classList.remove('floating'));
+        document.getElementById('hotplate').classList.remove('heating');
+        showLabGuide('Simulation complete. For a real run, follow the approved separation method, record actual conditions and keep each DOE extract labelled and separate.','extraction');
+      }
+      document.getElementById('exProgress').style.width = pct + '%';
+      document.getElementById('timerReadout').textContent = fmtTime(exElapsed) + ' / ' + fmtTime(exTotal);
+    }, 200);
+  }
+  startExtraction.currentPhase='';
+  function resetExtraction(keepStatus) {
+    clearInterval(exInterval); exInterval = null; exElapsed = 0;startExtraction.currentPhase='';
+    document.getElementById('exProgress').style.width = '0%';
+    document.getElementById('runStatus').textContent = 'Idle';
+    document.getElementById('hotplate').classList.remove('heating');
+    document.getElementById('flaskArea').classList.remove('is-heating','is-mixing','is-complete');
+    document.getElementById('exPhaseLabel').textContent='Ready to simulate';
+    document.getElementById('flaskLiquid').classList.remove('extracting');
+    document.querySelectorAll('.leaf').forEach(l => l.classList.remove('floating'));
+    updateExtractionReadouts();
+    if (!keepStatus) document.getElementById('exStatus').textContent = 'Ready.';
+  }
+  // ---------- TLC ----------
+  let tlcDeveloped = false;
+  let tlcTimers = [];
+  function getTlcLanes() {
+    const lanes = [];
+    if (document.getElementById('laneS').checked)  lanes.push({id:'S',  label:'S',  hasStd:true,  hasTest:false});
+    if (document.getElementById('laneT').checked)  lanes.push({id:'T',  label:'T',  hasStd:false, hasTest:true});
+    if (document.getElementById('laneB').checked)  lanes.push({id:'B',  label:'B',  hasStd:false, hasTest:false, isBlank:true});
+    if (document.getElementById('laneC').checked)  lanes.push({id:'C',  label:'S+T',hasStd:true,  hasTest:true, isCospot:true});
+    if (document.getElementById('laneT2').checked) lanes.push({id:'T2', label:'T2', hasStd:false, hasTest:true, dilute:true});
+    return lanes;
+  }
+
+  function renderTLC() {
+    tlcDeveloped = false;
+    tlcTimers.forEach(clearTimeout);tlcTimers=[];
+    const plate = document.getElementById('tlcPlate');
+    plate.classList.remove('is-developing','is-developed');
+    // remove old lanes
+    plate.querySelectorAll('.lane').forEach(el => el.remove());
+    document.getElementById('solventFront').style.height = '0px';
+    const lanes = getTlcLanes();
+    const n = lanes.length;
+    const leftPad = 12; // percent
+    const rightPad = 88;
+    lanes.forEach((lane, i) => {
+      const xPct = leftPad + (i + 0.5) * (rightPad - leftPad) / n;
+      const laneEl = document.createElement('div');
+      laneEl.className = 'lane';
+      laneEl.style.left = xPct + '%';
+      laneEl.style.height = '300px'; // travel area above origin
+      laneEl.dataset.laneId = lane.id;
+
+      // origin spot marker (applied sample)
+      const originSpot = document.createElement('div');
+      originSpot.className = 'spot visible';
+      originSpot.style.bottom = '0px';
+      originSpot.style.width = '18px';
+      originSpot.style.height = '7px';
+      originSpot.style.background = '#b8ad8a';
+      originSpot.style.opacity = '0.5';
+      originSpot.dataset.role = 'origin';
+      laneEl.appendChild(originSpot);
+
+      // mangiferin band (will animate)
+      const mang = document.createElement('div');
+      mang.className = 'spot mangiferin';
+      mang.dataset.role = 'mangiferin';
+      mang.style.bottom = '0px';
+      laneEl.appendChild(mang);
+
+      // optional faint matrix band for test lanes
+      if (lane.hasTest && !lane.isCospot) {
+        const matrix = document.createElement('div');
+        matrix.className = 'spot';
+        matrix.dataset.role = 'matrix';
+        matrix.style.background = '#b7c7a8';
+        matrix.style.width = '22px';
+        matrix.style.height = '8px';
+        matrix.style.bottom = '0px';
+        laneEl.appendChild(matrix);
+      }
+      if (lane.isBlank) {
+        // blank has no mangiferin and no matrix band by default
+      }
+
+      const label = document.createElement('div');
+      label.className = 'lane-label';
+      label.textContent = lane.label;
+      laneEl.appendChild(label);
+
+      plate.appendChild(laneEl);
+    });
+    resetTlcReadout();
+  }
+
+  function resetTlcReadout() {
+    document.getElementById('tlcDistS').textContent = '-';
+    document.getElementById('tlcDistT').textContent = '-';
+    document.getElementById('tlcRfS').textContent = '-';
+    document.getElementById('tlcRfT').textContent = '-';
+    document.getElementById('tlcInterpretation').textContent = 'Run the plate to see the simulated result.';
+    document.getElementById('tlcInterpretation').className = 'note';
+  }
+
+  function developTLC() {
+    renderTLC(); // reset positions
+    const lanes = getTlcLanes();
+    if (lanes.length === 0) {
+      document.getElementById('tlcInterpretation').textContent = 'Select at least one lane.';
+      showLabGuide('Select at least one lane before developing the simulated plate.','tlc');
+      return;
+    }
+    const plate=document.getElementById('tlcPlate');
+    plate.classList.add('is-developing');
+    showLabGuide('The plate animation shows a solvent front and illustrative bands. A simulated match is not experimental evidence or a quantitative result.','tlc');
+    const mangPresent = document.getElementById('tlcMangiferin').value === 'yes';
+    const overloaded = document.getElementById('tlcLoading').value === 'overload';
+    const frontCm = 8.0;
+    const mangRf = 0.46; // project-reported Rf
+    const mangCm = frontCm * mangRf;
+    // plate geometry: origin is 55px from bottom, front is 55px from top, plate height 420px
+    // travel distance in px = 420 - 55 - 55 = 310px
+    const travelPx = 310;
+    const mangPx = travelPx * mangRf;
+    const matrixRf = 0.72;
+    const matrixPx = travelPx * matrixRf;
+
+    // animate solvent front
+    document.getElementById('solventFront').style.height = travelPx + 'px';
+
+    // animate spots after a tiny delay
+    tlcTimers.push(setTimeout(() => {
+      lanes.forEach((lane) => {
+        const laneEl = Array.from(document.querySelectorAll('.lane')).find(el => el.dataset.laneId === lane.id);
+        if (!laneEl) return;
+        const mang = laneEl.querySelector('[data-role="mangiferin"]');
+        const matrix = laneEl.querySelector('[data-role="matrix"]');
+        const origin = laneEl.querySelector('[data-role="origin"]');
+
+        // fade origin
+        origin.style.opacity = '0.15';
+
+        // mangiferin logic
+        let showMang = false;
+        if (lane.hasStd) showMang = true; // standard always has mangiferin
+        if (lane.hasTest && mangPresent) showMang = true;
+        if (lane.isBlank) showMang = false;
+        // co-spot: has std + test; if test has mangiferin it's one unresolved band, if not, still shows std band
+        if (lane.isCospot) showMang = true; // std is there; if test also has it, same spot (co-migration)
+
+        if (showMang) {
+          mang.classList.add('visible');
+          mang.style.bottom = mangPx + 'px';
+          if (overloaded && (lane.hasTest || lane.isCospot)) {
+            mang.classList.add('diffuse');
+          } else {
+            mang.classList.remove('diffuse');
+          }
+          if (lane.id === 'S') mang.classList.add('strong');
+        } else {
+          mang.classList.remove('visible');
+        }
+
+        if (matrix) {
+          if (mangPresent || lane.hasTest) { // show a faint matrix band for test/blank-ish samples
+            matrix.classList.add('visible');
+            matrix.style.bottom = matrixPx + 'px';
+            matrix.style.opacity = lane.dilute ? '0.25' : '0.45';
+            if (overloaded && !lane.dilute) { matrix.style.filter = 'blur(1px)'; matrix.style.width='30px'; }
+          }
+        }
+      });
+    }, 100));
+
+    // after animation, report
+    tlcTimers.push(setTimeout(() => {
+      tlcDeveloped = true;
+      document.getElementById('tlcDistS').textContent = mangCm.toFixed(2) + ' cm';
+      document.getElementById('tlcDistT').textContent = mangPresent ? mangCm.toFixed(2) + ' cm' : 'no band';
+      document.getElementById('tlcRfS').textContent = mangRf.toFixed(2);
+      document.getElementById('tlcRfT').textContent = mangPresent ? mangRf.toFixed(2) : '-';
+
+      const interp = document.getElementById('tlcInterpretation');
+      if (mangPresent) {
+        interp.className = 'note green';
+        interp.innerHTML = '<strong>Simulated result:</strong> S and T show a band at the same Rf (~' + mangRf.toFixed(2) + '). B shows no mangiferin band. S+T co-spot appears as a single unresolved band at the same Rf. <strong>Interpretation:</strong> supports co-migration with mangiferin. This does NOT confirm purity or quantity — use quantitative HPTLC/HPLC for yield.';
+      } else {
+        interp.className = 'note red';
+        interp.innerHTML = '<strong>Simulated result:</strong> S shows a mangiferin band at Rf ~' + mangRf.toFixed(2) + ', but T shows no matching mangiferin band. B is clean. <strong>Interpretation:</strong> no mangiferin detected under these conditions (or below detection). Check sample prep, dilution, loading, and method.';
+      }
+      if (overloaded) {
+        interp.innerHTML += '<br><br><strong>Loading note:</strong> overloaded bands appear broad/diffuse. Reduce volume (2–5 µL), dilute sample (T2), apply narrow bands, and dry between passes.';
+      }
+      plate.classList.remove('is-developing');
+      plate.classList.add('is-developed');
+      setLabGuideContext(mangPresent?'The simulated standard and test share a band position. Treat this as an illustration of co-migration only; quantitative HPTLC/HPLC is needed for mangiferin yield.':'The simulation shows no matching test band under its chosen scenario. It is not a real nondetect; use measurements and controls.','tlc');
+      tlcTimers=[];
+    }, 2700));
+  }
+
+  function resetTLC() { renderTLC(); }
+  // ---------- CALCULATORS ----------
+  function readFinite(id) {
+    const input=document.getElementById(id);
+    return input.value.trim()===''?NaN:input.valueAsNumber;
+  }
+  function calcYield(showGuide=true) {
+    const C=readFinite('mConc'),DF=readFinite('mDF'),V=readFinite('mVol'),m=readFinite('mDry');
+    if(![C,DF,V,m].every(Number.isFinite)||C<0||DF<1||V<=0||m<=0){document.getElementById('yieldOut').textContent='Check inputs: C ≥ 0, DF ≥ 1, V > 0, dry mass > 0';return;}
+    const Y=(C*DF*V)/m;
+    if(!Number.isFinite(Y)){document.getElementById('yieldOut').textContent='Result overflow — check units and inputs';return;}
+    document.getElementById('yieldOut').textContent=Y.toFixed(3)+' mg/g dry leaf';
+    if(showGuide)showLabGuide('This arithmetic uses user-entered values only. Use checked quantitative HPTLC/HPLC data; the display does not validate measurements or make an experimental result.','assays');
+  }
+  function calcTPC(showGuide=true) {
+    const C=readFinite('tConc'),DF=readFinite('tDF'),V=readFinite('tVol'),m=readFinite('tDry');
+    if(![C,DF,V,m].every(Number.isFinite)||C<0||DF<1||V<=0||m<=0){document.getElementById('tpcOut').textContent='Check inputs: C ≥ 0, DF ≥ 1, V > 0, dry mass > 0';return;}
+    const Y=(C*DF*V)/m;
+    if(!Number.isFinite(Y)){document.getElementById('tpcOut').textContent='Result overflow — check units and inputs';return;}
+    document.getElementById('tpcOut').textContent=Y.toFixed(3)+' mg GAE/g dry leaf';
+    if(showGuide)showLabGuide('TPC is arithmetic on user-entered values. Use Folin–Ciocalteu with a checked gallic-acid calibration and matrix controls; TPC is not mangiferin-specific.','assays');
+  }
+  function calcDPPH(showGuide=true) {
+    const Ac=readFinite('dControl'),As=readFinite('dSample'),Ab=readFinite('dBlank');
+    if(![Ac,As,Ab].every(Number.isFinite)||Ac<=0||As<0||Ab<0){document.getElementById('dCorrOut').textContent='—';document.getElementById('dOut').textContent='Check finite nonnegative readings; control must be > 0';return;}
+    const Acorr=As-Ab;
+    if(!Number.isFinite(Acorr)||Acorr<0){document.getElementById('dCorrOut').textContent='Check sample-colour blank';document.getElementById('dOut').textContent='Corrected absorbance is negative; review controls';return;}
+    const pct=((Ac-Acorr)/Ac)*100;
+    if(!Number.isFinite(pct)){document.getElementById('dCorrOut').textContent='—';document.getElementById('dOut').textContent='Result overflow — check inputs';return;}
+    document.getElementById('dCorrOut').textContent=Acorr.toFixed(4);
+    document.getElementById('dOut').textContent=pct.toFixed(2)+' %'+(pct<0||pct>100?' — outside 0–100%; review controls/matrix':'');
+    if(showGuide)showLabGuide('This is one intermediate dose-response point, not the DOE R3. The arithmetic does not validate DPPH chemistry or matrix correction. Define the extract-concentration basis and validate matched controls before estimating IC50.','assays');
+  }
+
+  // ---------- DOE TABLE ----------
+  function renderDoeTable() {
+    const tbody = document.getElementById('doeBody');
+    tbody.innerHTML = '';
+    DOE_RUNS.forEach(r => {
+      const tr = document.createElement('tr');
+      const waterPill = r.C === 20 ? 'w20' : (r.C === 30 ? 'w30' : 'w40');
+      const typePill = r.type === 'Center' ? '<span class="pill center">Center</span>' : '<span class="pill" style="background:#f2f2f2;color:#666;">IBFact</span>';
+      tr.innerHTML = `
+        <td><strong>${r.run}</strong></td>
+        <td>${r.std}</td>
+        <td>${r.A}</td>
+        <td>${r.B}</td>
+        <td><span class="pill ${waterPill}">W${r.C} (${r.C}%)</span></td>
+        <td>${r.batch}</td>
+        <td>0.500</td>
+        <td>10.000</td>
+        <td>${typePill}</td>
+        <td><button class="btn secondary" style="padding:6px 10px;font-size:12px;" onclick="loadRunIntoExtraction(${r.run})">Load</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+  function loadRunIntoExtraction(runNum) {
+    // switch to extraction section
+    const btns = document.querySelectorAll('.nav button');
+    showSection('extraction', btns[1]);
+    document.getElementById('doeRun').value = String(runNum);
+    loadDoeRun();
+    document.getElementById('exStatus').innerHTML = 'Loaded <strong>DOE Run ' + runNum + '</strong>. Review parameters and click Start extraction.';
+    showLabGuide('DOE Run '+runNum+' is loaded. Confirm the 0.500 g leaf and 10.000 g DES masses, then use only the approved, consistent method when conducting real work.','extraction');
+  }
+
+  // ---------- INIT ----------
+  populateDoeSelect();
+  calcDES();
+  updateExtractionReadouts();
+  renderTLC();
+  renderDoeTable();
+  // Calculator inputs and outputs remain blank until the user supplies valid measurements.
+
+  // update readouts on input
+  ['exTemp','exTime','exWater','leafMass','solventMass'].forEach(id => {
+    document.getElementById(id).addEventListener('input', updateExtractionReadouts);
+    document.getElementById(id).addEventListener('change', updateExtractionReadouts);
+  });
+</script>
+<script src="pwa.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+Confirmation_ID,Condition_type (optimum/comparator/blank),Water_wt%,Temperature_C,Time_h,Leaf_mass_g_as_weighed,Leaf_moisture_pct,Moisture_basis (wet/dry),Dry_leaf_mass_g,Solvent_mass_g,Solvent_batch_ID,Actual_temp_C,Actual_time_h,Extract_volume_mL,Extract_mass_g,Measured_density_g_per_mL,DF_mangiferin,C_mangiferin_mg_per_mL,R1_mangiferin_mg_per_g_dry_leaf,DF_TPC,C_GAE_mg_per_mL,R2_TPC_mg_GAE_per_g_dry_leaf,DPPH_test_basis,DPPH_percent_inhibition,Candidate_R3_DPPH_IC50_ug_per_mL_pending_approval_and_basis,Within_95pct_PI (Y/N),Notes
+CONF-OPT-1,optimum,,,,,,,,,,,,,,,,,,,,,,,,,Independent fresh-solvent extraction #1
+CONF-OPT-2,optimum,,,,,,,,,,,,,,,,,,,,,,,,,Independent fresh-solvent extraction #2
+CONF-OPT-3,optimum,,,,,,,,,,,,,,,,,,,,,,,,,Independent fresh-solvent extraction #3
+CONF-COMP-1,comparator,,,,,,,,,,,,,,,,,,,,,,,,,Conventional solvent comparator (e.g. 70% ethanol) - justify condition
+CONF-BLANK-1,blank,,,,0.000,,,,,,,,,,,,,,,,,,,,,Process blank at optimum condition

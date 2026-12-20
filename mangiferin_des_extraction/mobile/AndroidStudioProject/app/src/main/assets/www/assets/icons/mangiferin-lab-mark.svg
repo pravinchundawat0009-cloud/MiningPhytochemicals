@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="title">
+  <title id="title">Mangiferin Lab leaf and flask mark</title>
+  <defs>
+    <linearGradient id="bg" x1="10%" y1="0" x2="90%" y2="100%">
+      <stop offset="0" stop-color="#277258"/>
+      <stop offset="1" stop-color="#102f27"/>
+    </linearGradient>
+    <linearGradient id="liquid" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9edab3" stop-opacity=".78"/>
+      <stop offset="1" stop-color="#65b98d" stop-opacity=".46"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f1f6bf"/>
+      <stop offset="1" stop-color="#b6df79"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="92" height="92" rx="27" fill="url(#bg)"/>
+  <circle cx="48" cy="48" r="36" fill="none" stroke="#d7efb8" stroke-opacity=".16" stroke-width="1.5"/>
+  <path d="M38 17h20m-17 0v22L25 69a7 7 0 0 0 6 10h34a7 7 0 0 0 6-10L55 39V17" fill="none" stroke="#f6f8ef" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M30 65c8-4 14-3 19 0 6 3 11 3 17 0l6 8a4 4 0 0 1-4 3H30a4 4 0 0 1-4-3z" fill="url(#liquid)"/>
+  <path d="M47 66c-12-12-12-24 3-36 12 11 12 24-3 36z" fill="url(#leaf)"/>
+  <path d="M48 64c0-11 0-21 1-30m-1 16-7-7m8 17 8-9" fill="none" stroke="#417451" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="36" cy="70" r="2" fill="#f3c86d"/><circle cx="63" cy="69" r="1.7" fill="#f3c86d"/>
+</svg>

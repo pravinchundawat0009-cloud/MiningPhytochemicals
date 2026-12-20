@@ -1,0 +1,18 @@
+Std,Run,A:Temperature (degC),B:Time (h),C:Total water (wt%),Solvent batch (W20/W30/W40),Leaf mass (g),Solvent mass (g),R1:Mangiferin yield (mg/g dry leaf),R2:TPC (mg GAE/g dry leaf),Candidate_R3:DPPH_IC50_ug_per_mL_pending_approval_and_basis,R3 concentration basis,Actual temp (degC),Actual time (h),Mass loss/gain note,Notes,Design_approval_status
+3,1,30,5,30,W30,0.5,10.0,,,,,,,,,DRAFT screenshot-aligned; pending check against approved Design-Expert export
+6,2,60,3,20,W20,0.5,10.0,,,,,,,,,DRAFT screenshot-aligned; pending check against approved Design-Expert export
+10,3,45,5,20,W20,0.5,10.0,,,,,,,,,DRAFT screenshot-aligned; pending check against approved Design-Expert export
+1,4,30,1,30,W30,0.5,10.0,,,,,,,,,DRAFT screenshot-aligned; pending check against approved Design-Expert export
+9,5,45,1,20,W20,0.5,10.0,,,,,,,,,DRAFT screenshot-aligned; pending check against approved Design-Expert export
+17,6,45,3,30,W30,0.5,10.0,,,,,,,,CENTER POINT - independent extraction (make separately),DRAFT screenshot-aligned; pending check against approved Design-Expert export
+8,7,60,3,40,W40,0.5,10.0,,,,,,,,,DRAFT screenshot-aligned; pending check against approved Design-Expert export
+14,8,45,3,30,W30,0.5,10.0,,,,,,,,CENTER POINT - independent extraction (make separately),DRAFT screenshot-aligned; pending check against approved Design-Expert export
+4,9,60,5,30,W30,0.5,10.0,,,,,,,,,DRAFT screenshot-aligned; pending check against approved Design-Expert export
+13,10,45,3,30,W30,0.5,10.0,,,,,,,,CENTER POINT - independent extraction (make separately),DRAFT screenshot-aligned; pending check against approved Design-Expert export
+2,11,60,1,30,W30,0.5,10.0,,,,,,,,,DRAFT screenshot-aligned; pending check against approved Design-Expert export
+16,12,45,3,30,W30,0.5,10.0,,,,,,,,CENTER POINT - independent extraction (make separately),DRAFT screenshot-aligned; pending check against approved Design-Expert export
+7,13,30,3,40,W40,0.5,10.0,,,,,,,,,DRAFT screenshot-aligned; pending check against approved Design-Expert export
+12,14,45,5,40,W40,0.5,10.0,,,,,,,,,DRAFT screenshot-aligned; pending check against approved Design-Expert export
+11,15,45,1,40,W40,0.5,10.0,,,,,,,,,DRAFT screenshot-aligned; pending check against approved Design-Expert export
+15,16,45,3,30,W30,0.5,10.0,,,,,,,,CENTER POINT - independent extraction (make separately),DRAFT screenshot-aligned; pending check against approved Design-Expert export
+5,17,30,3,20,W20,0.5,10.0,,,,,,,,,DRAFT screenshot-aligned; pending check against approved Design-Expert export
