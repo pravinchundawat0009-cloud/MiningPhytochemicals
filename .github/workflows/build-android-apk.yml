@@ -48,7 +48,16 @@ jobs:
 
       - name: Build debug APK
         working-directory: mangiferin_des_extraction/mobile/AndroidStudioProject
-        run: ./gradlew --no-daemon assembleDebug
+        shell: bash
+        run: |
+          set +e
+          ./gradlew --no-daemon --stacktrace assembleDebug 2>&1 | tee "$RUNNER_TEMP/gradle-build.log"
+          build_status=${PIPESTATUS[0]}
+          if [[ $build_status -ne 0 ]]; then
+            details=$(grep -A4 -m1 -E '^\* What went wrong:|^FAILURE:' "$RUNNER_TEMP/gradle-build.log" | tr '\r\n' ' ' | cut -c1-900)
+            echo "::error title=Gradle build failed::$details"
+            exit "$build_status"
+          fi
 
       - name: Verify APK package metadata
         working-directory: mangiferin_des_extraction/mobile/AndroidStudioProject
